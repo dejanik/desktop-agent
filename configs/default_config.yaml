@@ -1,0 +1,21 @@
+﻿# Desktop Agent Configuration
+
+# AI Settings
+ai:
+  default_model: "deepseek"
+  temperature: 0.7
+  max_tokens: 1024
+
+# Dictation Settings
+dictation:
+  language: "fa"
+  sample_rate: 16000
+
+# Security
+security:
+  require_approval: true
+  internet_access: false
+
+# UI
+ui:
+  theme: "dark"
