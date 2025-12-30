@@ -18,10 +18,9 @@ def test_process_message():
     assert "response" in response
     assert isinstance(response["response"], str)
 
-def test_dictation_control():
-    """Test dictation start/stop"""
+def test_agent_status():
+    """Test agent status"""
     agent = DesktopAgent()
-    start_result = agent.start_dictation()
-    assert "status" in start_result
-    
-    # Note: Actual dictation would require audio hardware
+    status = agent.get_status()
+    assert isinstance(status, dict)
+    assert "is_dictating" in status

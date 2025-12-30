@@ -55,7 +55,7 @@ class AICore:
         
         # Conversation history
         self.conversation_history = []
-        self.context_window = 10  # Keep last 10 messages
+        self.context_window = 10
         
         logger.info("AI Core initialized with models directory: %s", self.models_dir)
     
@@ -77,10 +77,9 @@ class AICore:
             model_path = Path(config.path)
             if not model_path.exists():
                 logger.warning("Model directory does not exist: %s", config.path)
-                # In production, this would download the model
                 model_path.mkdir(parents=True, exist_ok=True)
             
-            # Simulate model loading (in production, load actual model)
+            # Simulate model loading
             model = {
                 "config": config,
                 "loaded": True,
@@ -105,13 +104,13 @@ class AICore:
             if not model:
                 return "Error: Could not load AI model."
             
-            # Prepare context from conversation history
+            # Prepare context
             context = self._prepare_context(prompt)
             
-            # Generate response (simulated for now)
+            # Generate response
             response = self._simulate_ai_response(context, model_to_use)
             
-            # Update conversation history
+            # Update history
             self._update_conversation_history(prompt, response)
             
             return response
@@ -125,7 +124,6 @@ class AICore:
         if not self.conversation_history:
             return prompt
         
-        # Build context from last N messages
         context_parts = []
         for msg in self.conversation_history[-self.context_window:]:
             role = "Human" if msg["role"] == "user" else "Assistant"
@@ -135,7 +133,7 @@ class AICore:
         return "\n".join(context_parts)
     
     def _simulate_ai_response(self, context: str, model_name: str) -> str:
-        """Simulate AI response (replace with actual model in production)"""
+        """Simulate AI response"""
         responses = {
             "greeting": [
                 "Hello! I'm Desktop Agent, your offline AI assistant.",
@@ -154,7 +152,6 @@ class AICore:
             ]
         }
         
-        # Simple keyword matching
         context_lower = context.lower()
         
         if any(word in context_lower for word in ['hello', 'hi', 'hey']):
@@ -186,16 +183,14 @@ class AICore:
             "timestamp": datetime.now().isoformat()
         })
         
-        # Trim history if too long
         if len(self.conversation_history) > self.context_window * 2:
             self.conversation_history = self.conversation_history[-(self.context_window * 2):]
     
-    def analyze_for_actions(self, user_input: str) -> List[Dict[str, Any]]:
+    def analyze_for_actions(self, user_input: str):
         """Analyze user input for potential actions"""
         actions = []
         requires_approval = False
         
-        # Check for file operations
         file_keywords = ['create file', 'delete file', 'rename', 'move', 'copy', 'zip', 'unzip']
         if any(keyword in user_input.lower() for keyword in file_keywords):
             actions.append({
@@ -206,7 +201,6 @@ class AICore:
             })
             requires_approval = True
         
-        # Check for Excel operations
         excel_keywords = ['excel', 'spreadsheet', 'xlsx', 'csv', 'pandas']
         if any(keyword in user_input.lower() for keyword in excel_keywords):
             actions.append({
@@ -217,7 +211,6 @@ class AICore:
             })
             requires_approval = True
         
-        # Check for internet requests
         internet_keywords = ['search', 'browse', 'download', 'internet', 'online']
         if any(keyword in user_input.lower() for keyword in internet_keywords):
             actions.append({

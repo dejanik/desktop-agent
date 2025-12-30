@@ -10,6 +10,7 @@ from datetime import datetime
 
 from ..core_ai.ai_core import AICore
 from ..core_ai.memory_manager import MemoryManager
+from ..core_ai.yapping_engine import YappingEngine
 from .dictation import PersianDictation
 from .tools import SystemTools
 
@@ -21,16 +22,15 @@ class DesktopAgent:
     def __init__(self, memory_manager: Optional[MemoryManager] = None):
         self.memory = memory_manager or MemoryManager()
         self.ai_core = AICore()
+        self.yapping_engine = YappingEngine(self.memory)
         self.dictation = PersianDictation()
         self.tools = SystemTools()
         
-        # State management
         self.current_project_id = None
         self.pending_actions = {}
         self.is_dictating = False
         self.is_processing = False
         
-        # Initialize with default project
         self._init_default_project()
         
         logger.info("Desktop Agent initialized")
@@ -62,7 +62,6 @@ class DesktopAgent:
         self.is_processing = True
         
         try:
-            # Add to conversation history
             if self.current_project_id:
                 self.memory.add_conversation(
                     self.current_project_id,
@@ -70,13 +69,9 @@ class DesktopAgent:
                     message
                 )
             
-            # Analyze for actions
             actions, requires_approval = self.ai_core.analyze_for_actions(message)
-            
-            # Generate AI response
             ai_response = self.ai_core.generate_response(message)
             
-            # Save AI response to memory
             if self.current_project_id:
                 self.memory.add_conversation(
                     self.current_project_id,
@@ -84,7 +79,6 @@ class DesktopAgent:
                     ai_response
                 )
             
-            # Create action entries if needed
             action_ids = []
             if requires_approval and actions:
                 for action in actions:
@@ -98,7 +92,6 @@ class DesktopAgent:
                     self.pending_actions[action_id] = action
                     action_ids.append(action_id)
             
-            # Generate suggestions if no approval needed
             suggestions = []
             if not requires_approval:
                 suggestions = self._generate_suggestions(message)
@@ -154,7 +147,6 @@ class DesktopAgent:
                 "action": "start_dictation"
             })
         
-        # Add general suggestions
         if not suggestions:
             suggestions = [
                 {
@@ -182,7 +174,6 @@ class DesktopAgent:
             self.is_dictating = True
             result = self.dictation.start()
             
-            # Start monitoring thread
             dictation_thread = threading.Thread(
                 target=self._dictation_monitor,
                 daemon=True
@@ -209,7 +200,6 @@ class DesktopAgent:
         """Monitor dictation and update status"""
         while self.is_dictating:
             time.sleep(1)
-            # In production, this would update UI with partial transcripts
     
     def stop_dictation(self) -> str:
         """Stop dictation and get transcript"""
@@ -220,7 +210,6 @@ class DesktopAgent:
             self.is_dictating = False
             transcript = self.dictation.stop()
             
-            # Save transcript if there's content
             if transcript.strip() and self.current_project_id:
                 self.memory.add_conversation(
                     self.current_project_id,
@@ -245,7 +234,6 @@ class DesktopAgent:
             status = "approved" if approved else "rejected"
             
             if approved:
-                # Execute based on action type
                 action_type = action["type"]
                 
                 if action_type == "file_operation":
@@ -258,7 +246,6 @@ class DesktopAgent:
                 else:
                     result = {"message": f"Action {action_type} executed"}
             
-            # Update action in memory
             import json
             self.memory.update_action(
                 action_id,
@@ -267,7 +254,6 @@ class DesktopAgent:
                 status=status
             )
             
-            # Remove from pending
             if action_id in self.pending_actions:
                 del self.pending_actions[action_id]
             
@@ -295,7 +281,7 @@ class DesktopAgent:
             "current_project": self.current_project_id,
             "pending_actions": len(self.pending_actions),
             "ai_stats": self.ai_core.get_stats(),
-            "memory_stats": self.memory.get_stats() if hasattr(self.memory, 'get_stats') else {}
+            "memory_stats": self.memory.get_stats()
         }
     
     def create_project(self, name: str, description: str = "") -> Dict[str, Any]:

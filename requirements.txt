@@ -1,8 +1,6 @@
-﻿# ============================================
-# Desktop Agent - Python Dependencies
-# ============================================
+﻿# Desktop Agent - Python Dependencies
 
-# Web Framework
+# Core Framework
 flask>=2.3.0
 flask-cors>=3.0.10
 
@@ -37,6 +35,3 @@ setuptools>=65.0.0
 # Platform Specific
 pywin32>=305; sys_platform == 'win32'
 pyobjc>=9.0; sys_platform == 'darwin'
-
-# Development (not required for production)
-# These are in requirements-dev.txt

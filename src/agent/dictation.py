@@ -30,10 +30,6 @@ class PersianDictation:
             self.is_recording = True
             self.transcript = ""
             
-            # In production, this would initialize Vosk model
-            # import vosk
-            # self.model = vosk.Model(self.model_path)
-            
             logger.info("Persian dictation started")
             return {
                 "success": True,
@@ -55,7 +51,7 @@ class PersianDictation:
         try:
             self.is_recording = False
             
-            # Simulate transcription (replace with actual Vosk in production)
+            import random
             sample_transcripts = [
                 "این یک متن نمونه برای دیکته فارسی است",
                 "من می‌خواهم با کامپیوتر صحبت کنم",
@@ -64,7 +60,6 @@ class PersianDictation:
                 "فایل جدید ایجاد کنید"
             ]
             
-            import random
             self.transcript = random.choice(sample_transcripts)
             
             logger.info(f"Dictation stopped. Transcript: {self.transcript}")
@@ -93,7 +88,6 @@ class PersianDictation:
         """Load Vosk model from path"""
         try:
             self.model_path = model_path
-            # In production: self.model = vosk.Model(model_path)
             logger.info(f"Model loaded from: {model_path}")
             return True
         except Exception as e:

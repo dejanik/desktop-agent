@@ -28,7 +28,6 @@ class MemoryManager:
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
         
-        # Projects table
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS projects (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -39,7 +38,6 @@ class MemoryManager:
             )
         ''')
         
-        # Conversations table
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS conversations (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -51,7 +49,6 @@ class MemoryManager:
             )
         ''')
         
-        # Actions table
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS actions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -75,12 +72,10 @@ class MemoryManager:
             conn = sqlite3.connect(self.db_path)
             cursor = conn.cursor()
             
-            # Check if project exists
             cursor.execute("SELECT id FROM projects WHERE name = ?", (name,))
             existing = cursor.fetchone()
             
             if existing:
-                # Update existing
                 cursor.execute('''
                     UPDATE projects 
                     SET description = ?, updated_at = CURRENT_TIMESTAMP
@@ -88,7 +83,6 @@ class MemoryManager:
                 ''', (description, existing[0]))
                 project_id = existing[0]
             else:
-                # Insert new
                 cursor.execute('''
                     INSERT INTO projects (name, description)
                     VALUES (?, ?)
@@ -231,7 +225,7 @@ class MemoryManager:
                 conversations.append(dict(row))
             
             conn.close()
-            return conversations[::-1]  # Reverse to show oldest first
+            return conversations[::-1]
             
         except Exception as e:
             logger.error(f"Failed to get conversations: {e}")

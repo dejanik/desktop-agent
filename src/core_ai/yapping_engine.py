@@ -35,7 +35,7 @@ class YappingEngine:
                 if file.is_file():
                     try:
                         size_mb = file.stat().st_size / (1024 * 1024)
-                        if size_mb > 10:  # Files larger than 10MB
+                        if size_mb > 10:
                             large_files.append({
                                 "name": file.name,
                                 "size_mb": round(size_mb, 2),
@@ -51,7 +51,7 @@ class YappingEngine:
                     "title": "Large Files Detected",
                     "description": f"Found {len(large_files)} files larger than 10MB",
                     "action": "review_large_files",
-                    "data": large_files[:5]  # Show only first 5
+                    "data": large_files[:5]
                 })
             
             # Check for common project files
@@ -91,7 +91,7 @@ class YappingEngine:
                     "action": "review_todos"
                 })
             
-            return suggestions[:10]  # Limit to 10 suggestions
+            return suggestions[:10]
             
         except Exception as e:
             logger.error(f"Project analysis failed: {e}")
@@ -134,7 +134,6 @@ class YappingEngine:
                 "action": "process_persian"
             })
         
-        # Add general suggestions if none matched
         if not suggestions:
             suggestions = [
                 {

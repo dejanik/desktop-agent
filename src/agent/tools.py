@@ -52,7 +52,6 @@ class SystemTools:
     def _create_file(self, description: str) -> Dict[str, Any]:
         """Create a new file"""
         try:
-            # Extract filename from description
             words = description.split()
             filename = "new_file.txt"
             
@@ -65,7 +64,6 @@ class SystemTools:
             
             filepath = Path.cwd() / filename
             
-            # Create file with basic content
             with open(filepath, 'w', encoding='utf-8') as f:
                 f.write(f"# File created by Desktop Agent\n")
                 f.write(f"# Created: {datetime.now().isoformat()}\n")
@@ -101,17 +99,14 @@ class SystemTools:
             if not filepath.exists():
                 return {"error": f"File not found: {filename}"}
             
-            # Check extension
             if filepath.suffix not in self.allowed_extensions:
                 return {"error": f"Cannot delete files with extension: {filepath.suffix}"}
             
-            # Create backup
             backup_dir = Path.cwd() / ".desktop_agent_backups"
             backup_dir.mkdir(exist_ok=True)
             backup_file = backup_dir / f"{filename}.backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
             shutil.copy2(filepath, backup_file)
             
-            # Delete file
             filepath.unlink()
             
             return {
@@ -127,7 +122,6 @@ class SystemTools:
     def _copy_file(self, description: str) -> Dict[str, Any]:
         """Copy a file"""
         try:
-            # Simplified implementation
             return {
                 "success": True,
                 "operation": "copy_file",
@@ -140,7 +134,6 @@ class SystemTools:
     def _move_file(self, description: str) -> Dict[str, Any]:
         """Move or rename a file"""
         try:
-            # Simplified implementation
             return {
                 "success": True,
                 "operation": "move_file",
